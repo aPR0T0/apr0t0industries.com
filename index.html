@@ -33,17 +33,21 @@
           padding:26px clamp(18px, 4vw, 56px); padding-bottom:max(22px, env(safe-area-inset-bottom)); transition:opacity 1.6s ease; }
     html.intro .ui { opacity:0; }
     .top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:14px; border-bottom:1px solid var(--line); }
-    .brand { pointer-events:auto; display:flex; align-items:center; gap:14px; text-decoration:none; }
-    .brand svg { height:30px; width:auto; aspect-ratio:642.5 / 742; display:block; color:var(--ink); }
-    .brand b { font-weight:500; font-size:13px; letter-spacing:.32em; }
-    .meta { color:var(--muted); font-size:11px; letter-spacing:.24em; text-transform:uppercase; }
+    .brand { pointer-events:auto; display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .brand svg { height:40px; width:auto; aspect-ratio:642.5 / 742; display:block; color:var(--ink); }
+    .brand-text { display:flex; flex-direction:column; gap:2px; }
+    .brand b { font-weight:600; font-size:15px; letter-spacing:1px; }
+    .brand small { color:var(--muted); font-size:13px; }
 
     .bottom { display:grid; grid-template-columns:1fr auto; align-items:end; gap:24px; }
-    .eyebrow { color:var(--muted); font-size:11px; letter-spacing:.3em; text-transform:uppercase; margin-bottom:16px; }
+    .eyebrow { color:var(--muted); font-size:13px; margin-bottom:14px; }
     .eyebrow i { display:inline-block; width:28px; height:1px; background:var(--blip); vertical-align:middle; margin-right:12px; }
-    h1 { margin:0; font-weight:300; font-size:clamp(26px, 5vw, 68px); letter-spacing:-.02em; line-height:1.02; }
+    h1 { margin:0; font-weight:600; font-size:clamp(34px, 5vw, 64px); letter-spacing:-2.5px; line-height:1.04; }
+    h1 .cur { display:inline-block; width:.52em; height:.86em; margin-left:.12em; background:var(--blip); vertical-align:-.06em; animation:blink 1.1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity:0; } }
+    @media (prefers-reduced-motion:reduce) { h1 .cur { animation:none; } }
     h1 span { display:block; }
-    .sub { color:var(--muted); margin:18px 0 0; font-size:clamp(12px, 1.2vw, 15px); letter-spacing:.02em; max-width:48ch; }
+    .sub { color:var(--muted); margin:16px 0 0; font-size:clamp(13px, 1.25vw, 16px); max-width:52ch; }
     .spec { color:var(--dim); font-size:10.5px; line-height:1.9; letter-spacing:.08em; text-align:right; text-transform:lowercase; }
     .spec b { color:var(--muted); font-weight:400; }
     .foot { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:22px; padding-top:14px; border-top:1px solid var(--line);
@@ -56,7 +60,6 @@
     @media (max-width:760px) {
       .bottom { grid-template-columns:1fr; }
       .spec { display:none; }
-      .meta { display:none; }
       .foot .sp { margin-left:0; }
     }
   </style>
@@ -71,16 +74,15 @@
   <header class="top">
     <a class="brand" href="/" aria-label="apr0t0 industries, home">
       <svg viewBox="0 0 642.5 742" aria-hidden="true"><use href="#logo"/></svg>
-      <b>APR0T0 INDUSTRIES</b>
+      <span class="brand-text"><b>apr0t0 industries</b><small>est. 2026</small></span>
     </a>
-    <span class="meta">Est. 2026</span>
   </header>
 
   <main>
     <div class="bottom">
       <div>
-        <div class="eyebrow"><i></i>Manifesto</div>
-        <h1><span>Existence</span><span>Equilibrium</span><span>Entropy</span></h1>
+        <div class="eyebrow"><i></i>./manifesto</div>
+        <h1><span>Existence</span><span>Equilibrium</span><span>Entropy<i class="cur" aria-hidden="true"></i></span></h1>
         <p class="sub">Towards expansion scaled with general purpose intelligence.</p>
       </div>
       <div class="spec" aria-label="what the picture computes">
@@ -93,9 +95,9 @@
     </div>
     <footer class="foot">
       <span>© <span id="yr">2026</span> apr0t0 industries</span>
-      <a class="sp" href="https://the-blip.web.app">The Blip</a>
+      <a class="sp" href="https://the-blip.web.app">the blip</a>
       <a href="https://apr0t0.github.io">apr0t0.github.io</a>
-      <a href="https://github.com/aPR0T0">GitHub</a>
+      <a href="https://github.com/aPR0T0">github</a>
     </footer>
   </main>
 </div>
