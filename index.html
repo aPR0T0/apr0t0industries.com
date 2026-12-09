@@ -356,43 +356,86 @@ void main() {
     var IW = innerWidth, IH = innerHeight, d2 = Math.min(devicePixelRatio || 1, 2);
     ivc.width = IW * d2; ivc.height = IH * d2;
     var ic = ivc.getContext("2d");
-    var words = ["EXISTENCE", "EQUILIBRIUM", "ENTROPY"];
+    var words = ["Existence", "Equilibrium", "Entropy"];
     var hx = IW / 2, hy = IH * (1 - CY), Rs = shadowPx();
 
+    /* The words are set like the headline (bold, tight tracking), then sampled by a fine grid of bits.
+       Each bit inside a letter is lit in proportion to how much of its cell the letter covers, so the
+       edges are anti-aliased and the letterforms read as type, not as pixels. */
     var m = document.createElement("canvas"); m.width = IW; m.height = IH;
     var mc = m.getContext("2d", { willReadFrequently: true });
-    mc.font = "700 100px " + FONT;
+    function setFont(px) { mc.font = "600 " + px + "px " + FONT; try { mc.letterSpacing = (-0.045 * px) + "px"; } catch (e) {} }
+    setFont(100);
     var wmax = Math.max.apply(null, words.map(function (w) { return mc.measureText(w).width; }));
-    var fs = Math.min(100 * IW * (IW < 640 ? 0.96 : 0.88) / wmax, IH * 0.8 / (words.length * 1.08));
-    var chH = Math.max(6, Math.min(13, fs / 15)), chW = chH * 0.66;
-    mc.font = "700 " + fs + "px " + FONT;
-    mc.textAlign = "center"; mc.textBaseline = "middle"; mc.fillStyle = "#000";
-    words.forEach(function (w, i) { mc.fillText(w, IW / 2, IH / 2 + (i - (words.length - 1) / 2) * fs * 1.08); });
+    var fs = Math.min(100 * IW * (IW < 640 ? 0.94 : 0.78) / wmax, IH * 0.72 / (words.length * 1.02));
+    var chH = Math.max(5, Math.min(10, fs / 19)), chW = chH * 0.62;
+    setFont(fs);
+    mc.textAlign = "left"; mc.textBaseline = "alphabetic"; mc.fillStyle = "#000";
+    var lines = words.map(function (w, i) {
+      var wd = mc.measureText(w).width, x0 = IW / 2 - wd / 2;
+      var base = IH / 2 + (i - (words.length - 1) / 2) * fs * 1.02 + fs * 0.34;
+      var stops = []; for (var k = 0; k <= w.length; k++) stops.push(x0 + mc.measureText(w.slice(0, k)).width);
+      mc.fillText(w, x0, base);
+      return { x0: x0, top: base - fs * 0.78, h: fs * 0.98, stops: stops, cap: fs * 0.72, base: base };
+    });
     var mask = mc.getImageData(0, 0, IW, IH).data;
+    function cov(x, y) {
+      var s = 0, o = [[0, 0], [-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]];
+      for (var k = 0; k < 5; k++) {
+        var xx = Math.max(0, Math.min(IW - 1, (x + o[k][0] * chW) | 0)), yy = Math.max(0, Math.min(IH - 1, (y + o[k][1] * chH) | 0));
+        s += mask[(yy * IW + xx) * 4 + 3];
+      }
+      return s / (5 * 255);
+    }
 
+    // pick the number of columns so each row starts far into the stream (~0.38 of its length): rows don't
+    // line up into stripes, the field looks random, and it still reads as the message row after row
+    var L0 = STREAM.length, cols = Math.round(IW / chW), best = cols, bd = 1e9;
+    for (var cc = cols - 12; cc <= cols + 12; cc++) { var dv = Math.abs((cc % L0) / L0 - 0.382); if (dv < bd) { bd = dv; best = cc; } }
+    chW = IW / best;
     var cells = [], dmax = 0, p = 0;
-    for (var y = chH / 2; y < IH + chH / 2; y += chH) for (var x = chW / 2; x < IW + chW / 2; x += chW) {
-      var yy = Math.min(IH - 1, y | 0), xx = Math.min(IW - 1, x | 0);
+    for (var y = chH / 2; y < IH + chH / 2; y += chH) for (var x = chW / 2; x < IW; x += chW) {
       var dx = x - hx, dy = y - hy, dd = Math.hypot(dx, dy);
       dmax = Math.max(dmax, dd);
-      cells.push({ x: x, y: y, on: mask[(yy * IW + xx) * 4 + 3] > 60, ch: STREAM[p++ % STREAM.length], r: dd, a: Math.atan2(dy, dx), gone: false });
+      cells.push({ x: x, y: y, cov: cov(x, y), ch: STREAM[p++ % STREAM.length], r: dd, a: Math.atan2(dy, dx), gone: false });
     }
     cells.forEach(function (c) { c.delay = 1.1 * Math.pow(c.r / dmax, 0.7) + Math.random() * 0.1; c.w = 0.9 + Math.random() * 0.5; });
 
-    function still(weighted) {
+    // layers drawn once: the field, the lit words, an orange field for the cursor, the evened-out field
+    function layer(fn) {
       var c = document.createElement("canvas"); c.width = IW * d2; c.height = IH * d2;
       var g = c.getContext("2d"); g.setTransform(d2, 0, 0, d2, 0, 0);
-      g.fillStyle = "#000"; g.fillRect(0, 0, IW, IH);
-      g.textAlign = "center"; g.textBaseline = "middle";
-      [false, true].forEach(function (on) {
-        g.fillStyle = weighted && on ? "#f1efe8" : "#8b8b86";
-        g.globalAlpha = weighted ? (on ? 1 : 0.2) : 0.5;
-        g.font = (weighted && on ? "600 " : "400 ") + chH.toFixed(1) + "px " + FONT;
-        cells.forEach(function (cl) { if (cl.on === on) g.fillText(cl.ch, cl.x, cl.y); });
-      });
-      return c;
+      g.textAlign = "center"; g.textBaseline = "middle"; g.font = "400 " + chH.toFixed(1) + "px " + FONT;
+      fn(g); return c;
     }
-    var A = still(true), B = still(false);
+    var FIELD = layer(function (g) { g.fillStyle = "#8b8b86"; g.globalAlpha = 0.16; cells.forEach(function (c) { g.fillText(c.ch, c.x, c.y); }); });
+    // the words get their own, much finer grid of bits (still the stream, in order), so strokes are many bits wide
+    var fH = Math.max(3.4, Math.min(6.5, fs / 30)), fW = fH * 0.62, fine = [], fp = 0;
+    for (var fy = fH / 2; fy < IH; fy += fH) for (var fx = fW / 2; fx < IW; fx += fW) fine.push({ x: fx, y: fy, ch: STREAM[fp++ % STREAM.length] });
+    function fineLayer(fn) {
+      var c = document.createElement("canvas"); c.width = IW * d2; c.height = IH * d2;
+      var g = c.getContext("2d"); g.setTransform(d2, 0, 0, d2, 0, 0);
+      g.textAlign = "center"; g.textBaseline = "middle"; g.font = "500 " + (fH * 1.05).toFixed(2) + "px " + FONT;
+      fn(g); return c;
+    }
+    var WORDS = fineLayer(function (g) {
+      g.fillStyle = "#f4f1ea";
+      fine.forEach(function (c) {
+        var xx = Math.min(IW - 1, c.x | 0), yy = Math.min(IH - 1, c.y | 0), a = mask[(yy * IW + xx) * 4 + 3] / 255;
+        if (a > 0.04) { g.globalAlpha = Math.min(1, 0.1 + a); g.fillText(c.ch, c.x, c.y); }
+      });
+    });
+    var ORANGE = fineLayer(function (g) { g.fillStyle = "#f28c59"; fine.forEach(function (c) { g.fillText(c.ch, c.x, c.y); }); });
+    var B = layer(function (g) { g.fillStyle = "#000"; g.fillRect(0, 0, IW, IH); g.fillStyle = "#8b8b86"; g.globalAlpha = 0.5; cells.forEach(function (c) { g.fillText(c.ch, c.x, c.y); }); });
+    function blit(src, x, y, w, h) {
+      if (w <= 0 || h <= 0) return;
+      ic.drawImage(src, x * d2, y * d2, w * d2, h * d2, x * d2, y * d2, w * d2, h * d2);
+    }
+
+    // typing schedule: one letter every CH seconds, a short pause between lines
+    var CH = 0.065, LP = 0.22, TSTART = 0.35, sched = [], tt = TSTART;
+    lines.forEach(function (L, i) { L.t0 = tt; tt += words[i].length * CH + LP; });
+    var T_TYPED = tt;
     // three tints for the fall: as seen, redshifted, deep red
     function sprite(ch, color) {
       var c = document.createElement("canvas"), s = Math.ceil(chH * 1.4 * d2);
@@ -417,7 +460,7 @@ void main() {
     for (var k = 0; k < NT; k++) { var col = ramp(k / (NT - 1)); SP.push({ "0": sprite("0", col), "1": sprite("1", col) }); }
     var sw = SP[0]["0"].width / d2;
 
-    var T_WORDS = 2.2, T_MORPH = 1.0, T_PLAIN = 0.6, T0 = T_WORDS + T_MORPH + T_PLAIN, DUR = 2.0;
+    var T_WORDS = T_TYPED + 0.9, T_MORPH = 1.0, T_PLAIN = 0.5, T0 = T_WORDS + T_MORPH + T_PLAIN, DUR = 2.0;
     var s0 = performance.now(), skip = false;
     ivc.addEventListener("click", function () { skip = true; });
     addEventListener("keydown", function () { skip = true; }, { once: true });
@@ -429,9 +472,22 @@ void main() {
       ic.clearRect(0, 0, ivc.width, ivc.height);
       var tc = t - T0;
       if (tc < 0) {
-        var fadeIn = Math.min(1, t / 0.6), mix = Math.max(0, Math.min(1, (t - T_WORDS) / T_MORPH));
+        var fadeIn = Math.min(1, t / 0.5), mix = Math.max(0, Math.min(1, (t - T_WORDS) / T_MORPH));
         ic.globalAlpha = 1; ic.fillStyle = "#000"; ic.fillRect(0, 0, ivc.width, ivc.height);
-        ic.globalAlpha = fadeIn * (1 - mix); ic.drawImage(A, 0, 0);
+        ic.globalAlpha = fadeIn * (1 - mix); ic.drawImage(FIELD, 0, 0);
+        // type the words out, the cursor runs ahead of them and blinks once they are done
+        var cur = null;
+        for (var li = 0; li < lines.length; li++) {
+          var L = lines[li], n = words[li].length;
+          var k = Math.max(0, Math.min(n, Math.floor((t - L.t0) / CH) + 1));
+          if (t < L.t0) k = 0;
+          var xr = L.stops[k];
+          if (k > 0) blit(WORDS, L.x0 - fs * 0.08, L.top, xr - L.x0 + fs * (k === n ? 0.2 : 0.06), L.h);
+          if (t >= L.t0 && (li === lines.length - 1 || t < lines[li + 1].t0)) cur = { x: xr + fs * 0.03, L: L, typing: k < n };
+        }
+        if (!cur) cur = { x: lines[0].x0, L: lines[0], typing: true };
+        var on = cur.typing || t < TSTART || Math.floor((t - T_TYPED) / 0.5) % 2 === 0;
+        if (on) blit(ORANGE, cur.x, cur.L.base - cur.L.cap, fs * 0.5, cur.L.cap + fs * 0.06);
         ic.globalAlpha = fadeIn * mix; ic.drawImage(B, 0, 0);
         requestAnimationFrame(step); return;
       }
