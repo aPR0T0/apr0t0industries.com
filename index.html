@@ -305,6 +305,13 @@ void main() {
 
   var inclEl = document.getElementById("incl"), frames = 0, tAcc = 0, lastT = performance.now();
   function render(now) {
+    // keep it smooth: adjust the render scale before drawing (resizing clears the canvas)
+    var dtf = now - lastT; lastT = now; frames++; tAcc += dtf;
+    if (frames % 40 === 0) {
+      var avg = tAcc / 40; tAcc = 0;
+      if (avg > 26 && scale > 0.32) { scale = Math.max(0.32, scale * 0.82); size(); }
+      else if (avg < 14 && scale < 0.9) { scale = Math.min(0.9, scale * 1.08); size(); }
+    }
     var t = (now - t0) / 1000;
     // camera: a slow drift in inclination and azimuth
     var inc = (84 + 1.6 * Math.sin(t * 0.045)) * Math.PI / 180, az = t * 0.012;
@@ -325,13 +332,6 @@ void main() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (frames % 30 === 0) inclEl.textContent = "inclination " + (inc * 180 / Math.PI).toFixed(1) + "°";
 
-    // keep it smooth: lower the render scale if frames are slow
-    var dtf = now - lastT; lastT = now; frames++; tAcc += dtf;
-    if (frames % 40 === 0) {
-      var avg = tAcc / 40; tAcc = 0;
-      if (avg > 26 && scale > 0.32) { scale = Math.max(0.32, scale * 0.82); size(); }
-      else if (avg < 14 && scale < 0.9) { scale = Math.min(0.9, scale * 1.08); size(); }
-    }
     if (!reduce) requestAnimationFrame(render);
   }
 
@@ -396,8 +396,20 @@ void main() {
       g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, s / 2, s / 2);
       return c;
     }
-    var TINTS = ["#8b8b86", "#f28c59", "#b8361a"];
-    var SP = TINTS.map(function (col) { return { "0": sprite("0", col), "1": sprite("1", col) }; });
+    // a smooth redshift ramp: the bit's own grey -> warm -> the disk's orange -> deep red -> ember.
+    // NT steps, interpolated in linear light so the change has no visible bands.
+    var STOPS = [[0, 0x8b8b86], [0.45, 0xd9c6a8], [0.7, 0xe3a462], [0.86, 0xb9581e], [1, 0x3a0c04]];   // ends in the disk's own blackbody hues
+    function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    function srgb(c) { c = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return Math.round(Math.max(0, Math.min(1, c)) * 255); }
+    function ramp(z) {
+      for (var k = 1; k < STOPS.length; k++) if (z <= STOPS[k][0]) {
+        var a = STOPS[k - 1], b = STOPS[k], f = (z - a[0]) / (b[0] - a[0]), out = [];
+        for (var sh = 16; sh >= 0; sh -= 8) out.push(srgb(lin(a[1] >> sh & 255) * (1 - f) + lin(b[1] >> sh & 255) * f));
+        return "rgb(" + out.join(",") + ")";
+      }
+    }
+    var NT = 32, SP = [];
+    for (var k = 0; k < NT; k++) { var col = ramp(k / (NT - 1)); SP.push({ "0": sprite("0", col), "1": sprite("1", col) }); }
     var sw = SP[0]["0"].width / d2;
 
     var T_WORDS = 2.2, T_MORPH = 1.0, T_PLAIN = 0.6, T0 = T_WORDS + T_MORPH + T_PLAIN, DUR = 2.0;
@@ -437,8 +449,10 @@ void main() {
         var tide = Math.pow(1 - q, 3);
         var sx = (1 + 2.2 * tide) * (1 - 0.3 * e), sy = (1 - 0.55 * tide) * (1 - 0.3 * e);   // stretched radially
         var cs = Math.cos(a), sn = Math.sin(a);
-        var tint = q > 0.35 ? 0 : (q > 0.08 ? 1 : 2);
-        ic.globalAlpha = Math.min(1, 0.5 + 0.5 * (1 - q)) * Math.min(1, q * 12);                // fades as it redshifts
+        // redshift grows smoothly as the bit nears the shadow: z = 1 - q^0.5, and it dims with it
+        var z = 1 - Math.sqrt(q);
+        var tint = Math.min(NT - 1, Math.round(z * (NT - 1)));
+        ic.globalAlpha = (0.5 + 0.4 * Math.sin(Math.min(1, z * 1.6) * Math.PI / 2)) * Math.pow(Math.min(1, q * 9), 1.5);
         ic.setTransform(d2 * cs * sx, d2 * sn * sx, -d2 * sn * sy, d2 * cs * sy, d2 * px, d2 * py);
         ic.drawImage(SP[tint][c.ch], -sw / 2, -sw / 2, sw, sw);
       }
