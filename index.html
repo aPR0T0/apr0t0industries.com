@@ -125,7 +125,7 @@ const float ROUT = 22.0;
 const float DR = 0.5;      // ring width of one row of bits
 const float CW = 0.34;      // arc length of one bit
 const float TS = 9.0;       // M of coordinate time per second
-const float TMAX = 3000.0;  // peak disk temperature, kelvin
+const float TMAX = 2400.0;  // peak disk temperature, kelvin
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -233,7 +233,10 @@ void main() {
   col += haze;
 
   // exposure + filmic curve, vignette, grain
-  col = 1.0 - exp(-col * 4.0);
+  // compress brightness only, so the blackbody hue survives in the bright parts (no bleaching to yellow)
+  float L = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col *= (1.0 - exp(-L * 5.0)) / max(L, 1e-4);
+  col = col / max(1.0, max(col.r, max(col.g, col.b))) ;
   vec2 q = gl_FragCoord.xy / uRes - 0.5;
   col *= 1.0 - 0.55 * dot(q, q) * 1.6;
   col += (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.018;
@@ -398,7 +401,7 @@ void main() {
     }
     // a smooth redshift ramp: the bit's own grey -> warm -> the disk's orange -> deep red -> ember.
     // NT steps, interpolated in linear light so the change has no visible bands.
-    var STOPS = [[0, 0x8b8b86], [0.45, 0xd9c6a8], [0.7, 0xe3a462], [0.86, 0xb9581e], [1, 0x3a0c04]];   // ends in the disk's own blackbody hues
+    var STOPS = [[0, 0x8b8b86], [0.45, 0xdfb48a], [0.7, 0xf0842f], [0.86, 0xbf4310], [1, 0x3a0b03]];   // ends in the disk's own blackbody hues
     function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
     function srgb(c) { c = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return Math.round(Math.max(0, Math.min(1, c)) * 255); }
     function ramp(z) {
