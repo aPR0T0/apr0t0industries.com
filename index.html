@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="intro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -68,11 +68,15 @@
       .live span { display:none; }
       .terminal { min-height:480px; }
     }
+    #intro { position:fixed; inset:0; width:100vw; height:100vh; z-index:50; display:block; cursor:pointer; }
+    .words { transition:opacity .9s ease; }
+    html.intro .words { opacity:0; }
     @media (prefers-reduced-motion:reduce) { .live i, h1 .cur { animation:none; } }
   </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="275 168.5 642.5 742"><path fill="currentColor" fill-rule="evenodd" d="M275.5 286.86A370.5 370.5 0 1 1 275.5 792.14ZM389.5 309.5H649A107.5 107.5 0 0 1 649 524.5H389.5ZM389.5 588.5H502.5V760A56.5 56.5 0 0 1 389.5 760ZM539.5 775A41.5 41.5 0 1 0 622.5 775A41.5 41.5 0 1 0 539.5 775Z"/></symbol></svg>
+<canvas id="intro" aria-hidden="true" title="click to skip"></canvas>
 <div class="wrap">
   <header class="topbar">
     <a class="brand" href="/" aria-label="apr0t0 industries, home">
@@ -132,12 +136,13 @@
   var C = {};
   function readColors() {
     var s = getComputedStyle(root);
-    ["--ink", "--muted", "--blip", "--panel", "--void", "--line-soft"].forEach(function (k) { C[k] = s.getPropertyValue(k).trim(); });
+    ["--bg", "--ink", "--muted", "--blip", "--panel", "--void", "--line-soft"].forEach(function (k) { C[k] = s.getPropertyValue(k).trim(); });
   }
   readColors();
 
   var W, H, dpr, R, ox, oy, TILT = 0.34;
   var bits = [], absorbed = 0, N;
+  var holeA = 1, diskA = 1;          // ramped up by the intro
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function resize() {
@@ -179,7 +184,7 @@
     if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;   // keep glyphs upright
     cx.rotate(ang);
     cx.scale(1 + near * near * 5, 1 - near * 0.6);
-    cx.globalAlpha = Math.max(0, alpha);
+    cx.globalAlpha = Math.max(0, alpha * diskA);
     cx.fillStyle = b.hot ? C["--blip"] : (near > 0.55 ? C["--muted"] : C["--ink"]);
     cx.font = "500 " + size.toFixed(1) + "px " + "IBM Plex Mono, monospace";
     cx.fillText(b.ch, 0, 0);
@@ -207,15 +212,15 @@
     // lensed glow + photon ring + horizon
     var g = cx.createRadialGradient(ox, oy, R * 0.9, ox, oy, R * 2.6);
     g.addColorStop(0, C["--blip"]); g.addColorStop(0.18, C["--blip"] + "55"); g.addColorStop(1, C["--blip"] + "00");
-    cx.globalAlpha = 0.35; cx.fillStyle = g;
+    cx.globalAlpha = 0.35 * holeA; cx.fillStyle = g;
     cx.beginPath(); cx.arc(ox, oy, R * 2.6, 0, Math.PI * 2); cx.fill();
-    cx.globalAlpha = 1;
+    cx.globalAlpha = holeA;
     cx.strokeStyle = C["--blip"]; cx.lineWidth = 1.5;
     cx.beginPath(); cx.arc(ox, oy, R * 1.06, 0, Math.PI * 2); cx.stroke();
     cx.fillStyle = C["--void"];
-    cx.beginPath(); cx.arc(ox, oy, R, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.arc(ox, oy, R * (0.15 + 0.85 * holeA), 0, Math.PI * 2); cx.fill();
     // thin lensed arc of the far disk bent over the top
-    cx.strokeStyle = C["--ink"]; cx.globalAlpha = 0.5; cx.lineWidth = 1;
+    cx.strokeStyle = C["--ink"]; cx.globalAlpha = 0.5 * holeA; cx.lineWidth = 1;
     cx.beginPath(); cx.ellipse(ox, oy, R * 1.5, R * 1.32, 0, Math.PI * 1.05, Math.PI * 1.95); cx.stroke();
     cx.globalAlpha = 1;
 
@@ -226,7 +231,97 @@
     if (!reduce) requestAnimationFrame(frame);
   }
 
+  /* ---------- intro: the screen is all bits, three words light up, then everything collapses ----------
+     Every cell of a full-screen grid holds a 0 or 1. Cells inside the words EXISTENCE / EQUILIBRIUM /
+     ENTROPY are bright. Then each bit falls into the singularity (nearer bits first, accelerating,
+     winding faster as it closes in), the screen clears and the black hole is left on the page. */
+  var ivc = document.getElementById("intro");
+  function runIntro() {
+    var ic = ivc.getContext("2d");
+    var IW = innerWidth, IH = innerHeight, d2 = Math.min(devicePixelRatio || 1, 2);
+    ivc.width = IW * d2; ivc.height = IH * d2;
+    var FONT = "IBM Plex Mono, monospace";
+    var words = ["EXISTENCE", "EQUILIBRIUM", "ENTROPY"];
+
+    // size the words to fill the screen, then pick the grid from the stroke width
+    var m = document.createElement("canvas"); m.width = IW; m.height = IH;
+    var mc = m.getContext("2d");
+    mc.font = "700 100px " + FONT;
+    var wmax = Math.max.apply(null, words.map(function (w) { return mc.measureText(w).width; }));
+    var fs = Math.min(100 * IW * (IW < 640 ? 0.96 : 0.9) / wmax, IH * 0.78 / (words.length * 1.08));
+    var chH = Math.max(6, Math.min(12, fs / 15)), chW = chH * 0.72;
+    mc.font = "700 " + fs + "px " + FONT;
+    mc.textAlign = "center"; mc.textBaseline = "middle"; mc.fillStyle = "#000";
+    words.forEach(function (w, i) { mc.fillText(w, IW / 2, IH / 2 + (i - (words.length - 1) / 2) * fs * 1.08); });
+    var mask = mc.getImageData(0, 0, IW, IH).data;
+
+    var r0 = cv.getBoundingClientRect();
+    var hx = r0.left + ox, hy = r0.top + oy;                      // the singularity, in screen space
+    var cells = [], dmax = 0;
+    for (var y = chH / 2; y < IH; y += chH) for (var x = chW / 2; x < IW; x += chW) {
+      var on = mask[((y | 0) * IW + (x | 0)) * 4 + 3] > 60;
+      var dx = x - hx, dy = y - hy, dd = Math.hypot(dx, dy);
+      dmax = Math.max(dmax, dd);
+      cells.push({ x: x, y: y, on: on, ch: Math.random() < 0.5 ? "0" : "1", r: dd, a: Math.atan2(dy, dx), gone: false });
+    }
+    cells.forEach(function (c) { c.delay = 0.95 * Math.pow(c.r / dmax, 0.8) + Math.random() * 0.12; });
+
+    var T_HOLD = 2.6, DUR = 1.4, t0 = performance.now(), skipped = false, inside = 0;
+    holeA = 0; diskA = 0;
+    function skip() { skipped = true; }
+    ivc.addEventListener("click", skip);
+    addEventListener("keydown", skip, { once: true });
+
+    function step(now) {
+      var t = (now - t0) / 1000;
+      if (skipped && t < T_HOLD) { t0 -= (T_HOLD - t) * 1000; t = T_HOLD; skipped = false; }
+      var tc = t - T_HOLD;                                         // collapse clock
+      ic.setTransform(d2, 0, 0, d2, 0, 0);
+      ic.clearRect(0, 0, IW, IH);
+      var bgA = tc < 0 ? 1 : Math.max(0, 1 - tc / 1.6);
+      if (bgA > 0) { ic.globalAlpha = bgA; ic.fillStyle = C["--bg"]; ic.fillRect(0, 0, IW, IH); }
+
+      var fadeIn = Math.min(1, t / 0.5), live = 0;
+      ic.textAlign = "center"; ic.textBaseline = "middle";
+      for (var pass = 0; pass < 2; pass++) {                       // dim bits, then the words on top
+        ic.fillStyle = pass ? C["--ink"] : C["--muted"];
+        ic.font = (pass ? "600 " : "400 ") + chH.toFixed(1) + "px " + FONT;
+        for (var i = 0; i < cells.length; i++) {
+          var c = cells[i];
+          if (c.on !== !!pass || c.gone) continue;
+          if (Math.random() < 0.004) c.ch = c.ch === "0" ? "1" : "0";
+          var u = tc < 0 ? 0 : Math.min(1, Math.max(0, (tc - c.delay) / DUR));
+          var e = u * u * u;                                       // falls slowly, then fast
+          var r = c.r * (1 - e);
+          if (u > 0 && r < R * 0.9) { c.gone = true; inside++; continue; }
+          live++;
+          var a = c.a + 2.6 * Math.pow(e, 1.4);                    // winds up as it closes in
+          var near = Math.min(1, R / Math.max(r, 1e-3));
+          var al = (pass ? 1 : 0.2) * fadeIn * (u > 0 ? Math.min(1, 0.55 + 0.45 * (1 - e) + near * 0.5) : 1);
+          var sc = 1 - 0.45 * e;
+          ic.globalAlpha = al;
+          if (u === 0) { ic.setTransform(d2, 0, 0, d2, 0, 0); ic.fillText(c.ch, c.x, c.y); continue; }
+          var px = hx + Math.cos(a) * r, py = hy + Math.sin(a) * r;
+          var rot = a + Math.PI / 2, cs = Math.cos(rot), sn = Math.sin(rot);
+          var sx = sc * (1 + near * near * 3), sy = sc * (1 - near * 0.5);   // stretched along the orbit
+          ic.setTransform(d2 * cs * sx, d2 * sn * sx, -d2 * sn * sy, d2 * cs * sy, d2 * px, d2 * py);
+          ic.fillText(c.ch, 0, 0);
+        }
+      }
+      absorbed = inside;
+      holeA = tc < 0 ? 0 : Math.min(1, tc / 1.2);
+      diskA = Math.max(0, Math.min(1, (tc - 1.6) / 1.6));
+      if (tc > 1.4) root.classList.remove("intro");
+      if (live > 0 || bgA > 0) requestAnimationFrame(step);
+      else { ivc.remove(); diskA = 1; holeA = 1; }
+    }
+    requestAnimationFrame(step);
+  }
+
   init();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+    if (reduce) { ivc.remove(); root.classList.remove("intro"); } else runIntro();
+  });
   window.addEventListener("resize", function () { var n0 = N; resize(); while (bits.length < N) bits.push(spawn(true)); bits.length = N; });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(frame); });
 })();
