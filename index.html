@@ -1,262 +1,364 @@
 <!doctype html>
-<html lang="en" data-theme="light" class="intro">
+<html lang="en" class="intro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>apr0t0 industries · Existence Equilibrium Entropy</title>
   <meta name="description" content="apr0t0 industries. Existence Equilibrium Entropy. Towards expansion scaled with general purpose intelligence.">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f1ea">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="apr0t0 industries">
   <meta property="og:url" content="https://apr0t0industries.com/">
   <meta property="og:title" content="apr0t0 industries">
   <meta property="og:description" content="Existence Equilibrium Entropy. Towards expansion scaled with general purpose intelligence.">
-  <script>(function(){var t="light";try{t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")})();</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap">
   <style>
-    :root { --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    html[data-theme="light"] { --bg:#f4f1ea; --panel:#fbf9f4; --ink:#18181b; --muted:#6b6b73; --line:#18181b; --line-soft:#d8d2c4; --bar:#ece7db; --sel:#d9d2c0; --blip:#c0571f; --void:#0c0c0d; color-scheme:light; }
-    html[data-theme="dark"]  { --bg:#0c0c0d; --panel:#111113; --ink:#e7e7e2; --muted:#8b8b86; --line:#2a2a2e; --line-soft:#1d1d20; --bar:#161618; --sel:#2a2a2e; --blip:#f28c59; --void:#000000; color-scheme:dark; }
+    :root { --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --bg:#000; --ink:#e7e7e2; --muted:#8b8b86; --dim:#55554f; --line:rgba(231,231,226,.16); --blip:#f28c59; }
     * { box-sizing:border-box; }
-    html, body { height:100%; margin:0; overflow:hidden; }
-    body { background:var(--bg); color:var(--ink); font:15px/1.65 var(--mono); -webkit-font-smoothing:antialiased; }
-    ::selection { background:var(--sel); }
-    a { color:var(--ink); }
-    button:focus-visible, a:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+    html, body { height:100%; margin:0; overflow:hidden; background:var(--bg); }
+    body { color:var(--ink); font:14px/1.6 var(--mono); -webkit-font-smoothing:antialiased; }
+    ::selection { background:rgba(242,140,89,.35); }
+    a { color:inherit; }
+    a:focus-visible { outline:1px solid var(--ink); outline-offset:3px; }
 
-    /* the whole screen is the sky */
     #sky, #intro { position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; display:block; }
     #intro { z-index:50; cursor:pointer; }
 
-    .topbar { position:fixed; top:0; left:0; right:0; z-index:5; display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
-              margin:0 auto; width:min(1180px,100%); padding:22px 18px 10px; padding-left:max(18px, env(safe-area-inset-left)); padding-right:max(18px, env(safe-area-inset-right)); transition:opacity .9s ease; }
-    .topbar::after { content:""; position:absolute; left:18px; right:18px; bottom:0; border-bottom:1px solid var(--line); }
-    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
-    .brand-mark { height:40px; width:auto; aspect-ratio:642.5 / 742; display:block; color:var(--ink); transition:color .2s ease; }
-    .brand:hover .brand-mark { color:var(--blip); }
-    .brand-text { display:flex; flex-direction:column; gap:2px; }
-    .brand b { font-weight:600; letter-spacing:1px; }
-    .brand small { color:var(--muted); font-size:13px; }
-    .theme-btn { font:13px var(--mono); color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:0; padding:5px 10px; cursor:pointer; white-space:nowrap; }
-    .theme-btn:hover { background:var(--bar); }
+    .ui { position:fixed; inset:0; z-index:5; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between;
+          padding:26px clamp(18px, 4vw, 56px); padding-bottom:max(22px, env(safe-area-inset-bottom)); transition:opacity 1.6s ease; }
+    html.intro .ui { opacity:0; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+    .brand { pointer-events:auto; display:flex; align-items:center; gap:14px; text-decoration:none; }
+    .brand svg { height:30px; width:auto; aspect-ratio:642.5 / 742; display:block; color:var(--ink); }
+    .brand b { font-weight:500; font-size:13px; letter-spacing:.32em; }
+    .meta { color:var(--muted); font-size:11px; letter-spacing:.24em; text-transform:uppercase; }
 
-    .words { position:fixed; left:0; right:0; bottom:0; z-index:5; pointer-events:none; transition:opacity .9s ease;
-             background:linear-gradient(to bottom, transparent, var(--bg) 62%); }
-    .words-in { width:min(1180px,100%); margin:0 auto; padding:90px 34px 18px; padding-bottom:max(18px, env(safe-area-inset-bottom)); }
-    html.intro .words, html.intro .topbar { opacity:0; }
-    .prompt { color:var(--muted); font-size:13px; margin-bottom:10px; }
-    .prompt b { color:var(--ink); font-weight:400; }
-    h1 { margin:0; font-weight:600; font-size:clamp(22px, 3.6vw, 42px); letter-spacing:-1px; line-height:1.15; }
-    h1 .cur { display:inline-block; width:.5em; height:.9em; background:var(--blip); vertical-align:-.08em; margin-left:.15em; animation:blink 1.1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity:.15; } }
-    .sub { color:var(--muted); margin:10px 0 0; max-width:60ch; }
-    footer { pointer-events:auto; display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:22px; padding-top:10px; border-top:1px solid var(--line-soft); color:var(--muted); font-size:12px; }
-    footer a { color:var(--muted); }
-    .live { display:inline-flex; align-items:center; gap:6px; margin-right:auto; }
-    .live i { width:7px; height:7px; background:var(--blip); display:block; animation:blink 1.6s steps(1) infinite; }
+    .bottom { display:grid; grid-template-columns:1fr auto; align-items:end; gap:24px; }
+    .eyebrow { color:var(--muted); font-size:11px; letter-spacing:.3em; text-transform:uppercase; margin-bottom:16px; }
+    .eyebrow i { display:inline-block; width:28px; height:1px; background:var(--blip); vertical-align:middle; margin-right:12px; }
+    h1 { margin:0; font-weight:300; font-size:clamp(26px, 5vw, 68px); letter-spacing:-.02em; line-height:1.02; }
+    h1 span { display:block; }
+    .sub { color:var(--muted); margin:18px 0 0; font-size:clamp(12px, 1.2vw, 15px); letter-spacing:.02em; max-width:48ch; }
+    .spec { color:var(--dim); font-size:10.5px; line-height:1.9; letter-spacing:.08em; text-align:right; text-transform:lowercase; }
+    .spec b { color:var(--muted); font-weight:400; }
+    .foot { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:22px; padding-top:14px; border-top:1px solid var(--line);
+            color:var(--dim); font-size:11px; letter-spacing:.12em; }
+    .foot a { pointer-events:auto; text-decoration:none; color:var(--muted); }
+    .foot a:hover { color:var(--ink); }
+    .foot .sp { margin-left:auto; }
     .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
-    @media (max-width:640px) { .words-in { padding:70px 18px 14px; } }
-    @media (prefers-reduced-motion:reduce) { .live i, h1 .cur { animation:none; } }
+    @media (max-width:760px) {
+      .bottom { grid-template-columns:1fr; }
+      .spec { display:none; }
+      .meta { display:none; }
+      .foot .sp { margin-left:0; }
+    }
   </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="275 168.5 642.5 742"><path fill="currentColor" fill-rule="evenodd" d="M275.5 286.86A370.5 370.5 0 1 1 275.5 792.14ZM389.5 309.5H649A107.5 107.5 0 0 1 649 524.5H389.5ZM389.5 588.5H502.5V760A56.5 56.5 0 0 1 389.5 760ZM539.5 775A41.5 41.5 0 1 0 622.5 775A41.5 41.5 0 1 0 539.5 775Z"/></symbol></svg>
 
-<canvas id="sky" aria-label="Bits spiralling into a black hole"></canvas>
+<canvas id="sky" aria-label="A ray-traced black hole whose accretion disk is made of bits"></canvas>
 <canvas id="intro" aria-hidden="true" title="click to skip"></canvas>
 
-<header class="topbar">
-  <a class="brand" href="/" aria-label="apr0t0 industries, home">
-    <svg class="brand-mark" viewBox="0 0 642.5 742" aria-hidden="true"><use href="#logo"/></svg>
-    <span class="brand-text"><b>APR0T0 INDUSTRIES</b><small>est. 2026</small></span>
-  </a>
-  <button class="theme-btn" id="themeBtn" type="button">[ dark ]</button>
-</header>
+<div class="ui">
+  <header class="top">
+    <a class="brand" href="/" aria-label="apr0t0 industries, home">
+      <svg viewBox="0 0 642.5 742" aria-hidden="true"><use href="#logo"/></svg>
+      <b>APR0T0 INDUSTRIES</b>
+    </a>
+    <span class="meta">Est. 2026</span>
+  </header>
 
-<main class="words">
-  <div class="words-in">
-    <div class="prompt">$ <b>cat manifesto.txt</b></div>
-    <h1>Existence Equilibrium Entropy<span class="cur" aria-hidden="true"></span></h1>
-    <p class="sub">Towards expansion scaled with general purpose intelligence.</p>
-    <footer>
-      <span class="live" title="bits that crossed the horizon"><i></i><span id="count">0 bits absorbed</span></span>
+  <main>
+    <div class="bottom">
+      <div>
+        <div class="eyebrow"><i></i>Manifesto</div>
+        <h1><span>Existence</span><span>Equilibrium</span><span>Entropy</span></h1>
+        <p class="sub">Towards expansion scaled with general purpose intelligence.</p>
+      </div>
+      <div class="spec" aria-label="what the picture computes">
+        <b>schwarzschild metric</b> · null geodesics, ray-traced per pixel<br>
+        thin disk, r = 6–22 M · isco 6 M · photon sphere 3 M<br>
+        novikov–thorne temperature · keplerian rotation<br>
+        doppler + gravitational shift, I ∝ g⁴<br>
+        <span id="incl">inclination 84°</span>
+      </div>
+    </div>
+    <footer class="foot">
       <span>© <span id="yr">2026</span> apr0t0 industries</span>
-      <a href="https://the-blip.web.app">the blip</a>
+      <a class="sp" href="https://the-blip.web.app">The Blip</a>
       <a href="https://apr0t0.github.io">apr0t0.github.io</a>
-      <a href="https://github.com/aPR0T0">github</a>
+      <a href="https://github.com/aPR0T0">GitHub</a>
     </footer>
-  </div>
-</main>
+  </main>
+</div>
 
-<!-- every bit on this page is this stream, 8-bit ASCII, read left to right, top to bottom -->
+<!-- every bit on this page comes from this stream: 8-bit ASCII, read left to right, top to bottom -->
 <pre class="vh" id="bitstream" aria-hidden="true">01000101 01111000 01101001 01110011 01110100 01100101 01101110 01100011 01100101 00100000 01000101 01110001 01110101 01101001 01101100 01101001 01100010 01110010 01101001 01110101 01101101 00100000 01000101 01101110 01110100 01110010 01101111 01110000 01111001 00100000</pre>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes;        // drawing-buffer size
+uniform vec2 uCenter;     // where the hole sits, in buffer pixels
+uniform float uMin;       // min(width, height) of the buffer
+uniform float uTime;      // seconds
+uniform float uFade;      // 0..1, the intro brings the scene up
+uniform vec3 uCam, uRight, uUp, uFwd;
+uniform float uK;         // field of view scale
+uniform sampler2D uGlyph; // "0" | "1"
+uniform sampler2D uBits;  // the message stream
+uniform float uBitsLen;
+
+/* Units G = c = M = 1. Horizon r = 2, photon sphere r = 3, ISCO r = 6.
+   A Schwarzschild null geodesic, written in flat 3-space, obeys exactly
+       x'' = -3/2 h^2 x / r^5,   h = |x × x'| (conserved)
+   which is the photon orbit equation u'' + u = 3u^2. We integrate it with RK4 from the camera. */
+const float RIN = 6.0;
+const float ROUT = 22.0;
+const float DR = 0.5;      // ring width of one row of bits
+const float CW = 0.34;      // arc length of one bit
+const float TS = 9.0;       // M of coordinate time per second
+const float TMAX = 3000.0;  // peak disk temperature, kelvin
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+// blackbody colour for temperature T in kelvin (fit to CIE, Helland)
+vec3 blackbody(float T) {
+  T = clamp(T, 1000.0, 40000.0) / 100.0;
+  float r = T <= 66.0 ? 1.0 : clamp(1.29294 * pow(T - 60.0, -0.13320), 0.0, 1.0);
+  float g = T <= 66.0 ? clamp(0.39008 * log(T) - 0.63184, 0.0, 1.0) : clamp(1.12989 * pow(T - 60.0, -0.07551), 0.0, 1.0);
+  float b = T >= 66.0 ? 1.0 : (T <= 19.0 ? 0.0 : clamp(0.54321 * log(T - 10.0) - 1.19625, 0.0, 1.0));
+  return vec3(r, g, b);
+}
+
+// Novikov–Thorne (Schwarzschild, zero torque at the ISCO): T^4 ∝ r^-3 (1 - sqrt(6/r)); peak at r = 49/6
+float diskT(float r) {
+  float f = pow(r, -3.0) * (1.0 - sqrt(RIN / r));
+  float fmax = pow(49.0 / 6.0, -3.0) * (1.0 - sqrt(36.0 / 49.0));
+  return TMAX * pow(max(f, 0.0) / fmax, 0.25);
+}
+
+// redshift factor for an emitter on a circular Keplerian orbit, seen from far away:
+// g = 1 / (u^t (1 + Ω ℓ)),  u^t = 1/sqrt(1 - 3/r),  Ω = r^-3/2,  ℓ = traced ray's L_y
+float gfac(float r, float ell) {
+  return sqrt(1.0 - 3.0 / r) / (1.0 + pow(r, -1.5) * ell);
+}
+
+vec3 accel(vec3 x, float h2) { float r2 = dot(x, x); return -1.5 * h2 * x / (r2 * r2 * sqrt(r2)); }
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - uCenter) / uMin;
+  vec3 dir = normalize(uFwd + uK * (uv.x * uRight + uv.y * uUp));
+  vec3 x = uCam, v = dir;
+  vec3 hv = cross(x, v);
+  float h2 = dot(hv, hv);
+  float ell = hv.y;
+
+  vec3 col = vec3(0.0);
+  vec3 haze = vec3(0.0);
+  bool done = false;
+  float trans = 1.0;
+
+  for (int i = 0; i < 300; i++) {
+    float r = length(x);
+    float dt = clamp(0.065 * r, 0.025, 2.0);
+    // RK4
+    vec3 k1v = accel(x, h2),                  k1x = v;
+    vec3 k2v = accel(x + 0.5 * dt * k1x, h2), k2x = v + 0.5 * dt * k1v;
+    vec3 k3v = accel(x + 0.5 * dt * k2x, h2), k3x = v + 0.5 * dt * k2v;
+    vec3 k4v = accel(x + dt * k3x, h2),       k4x = v + dt * k3v;
+    vec3 xn = x + dt / 6.0 * (k1x + 2.0 * k2x + 2.0 * k3x + k4x);
+    vec3 vn = v + dt / 6.0 * (k1v + 2.0 * k2v + 2.0 * k3v + k4v);
+
+    // a faint glow just above and below the disk plane (a little vertical extent of the hot gas)
+    float rr = length(xn.xz);
+    if (rr > RIN && rr < ROUT && abs(xn.y) < 1.2) {
+      float g = gfac(rr, ell), T = diskT(rr) * g;
+      haze += blackbody(T) * pow(T / TMAX, 4.0) * exp(-xn.y * xn.y / 0.08) * dt * 0.018;
+    }
+
+    // crossing the disk plane: the disk is optically thick, the first hit is what we see
+    if (x.y * xn.y < 0.0) {
+      float f = x.y / (x.y - xn.y);
+      vec3 p = mix(x, xn, f);
+      float rp = length(p.xz);
+      if (rp > RIN && rp < ROUT) {
+        float g = gfac(rp, ell);
+        float T = diskT(rp) * g;
+        vec3 em = blackbody(T) * pow(T / TMAX, 4.0);
+
+        // the disk is made of bits. Each ring turns at its own Keplerian rate and reads the message in order.
+        float ring = floor((rp - RIN) / DR);
+        float rc = RIN + (ring + 0.5) * DR;
+        float phi = atan(p.x, p.z) - pow(rc, -1.5) * uTime * TS;
+        float n = floor(6.2831853 * rc / CW);
+        float a = fract(phi / 6.2831853) * n;
+        float cell = floor(a);
+        float idx = mod(ring * 131.0 + cell, uBitsLen);
+        float bit = step(0.5, texture2D(uBits, vec2((idx + 0.5) / uBitsLen, 0.5)).r);
+        vec2 l = vec2(fract(a), fract((rp - RIN) / DR));
+        float gm = texture2D(uGlyph, vec2((bit + 0.12 + 0.76 * l.x) * 0.5, 0.06 + 0.88 * l.y), -0.6).r;
+        float gas = 0.75 + 0.5 * vnoise(vec2(rp * 1.6, phi * 18.0));
+        // optically thick in the body, thinning out toward the outer rim
+        float dens = smoothstep(ROUT, ROUT - 6.0, rp);
+        col += trans * em * (0.22 + 1.1 * gm) * gas * dens;
+        trans *= 1.0 - dens;
+        if (trans < 0.02) { done = true; break; }
+      }
+    }
+    x = xn; v = vn;
+    if (dot(x, x) < 4.0) { done = true; break; }                 // crossed the horizon
+    if (dot(x, x) > 10000.0 && dot(x, v) > 0.0) break;           // escaped
+  }
+
+  if (!done) {                                                   // escaped (or seen through the thin rim): lensed star field
+    vec3 d = normalize(v);
+    vec2 sp = vec2(atan(d.x, d.z), asin(clamp(d.y, -1.0, 1.0))) * vec2(160.0, 160.0);
+    vec2 cid = floor(sp), cf = fract(sp) - 0.5;
+    float h = hash(cid);
+    float s = step(0.985, h) * smoothstep(0.18, 0.0, length(cf - (vec2(hash(cid + 7.1), hash(cid + 3.3)) - 0.5) * 0.6));
+    col += trans * vec3(0.75, 0.82, 1.0) * s * (0.25 + 0.75 * fract(h * 91.0)) * 0.55;
+  }
+  col += haze;
+
+  // exposure + filmic curve, vignette, grain
+  col = 1.0 - exp(-col * 4.0);
+  vec2 q = gl_FragCoord.xy / uRes - 0.5;
+  col *= 1.0 - 0.55 * dot(q, q) * 1.6;
+  col += (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.018;
+  gl_FragColor = vec4(max(col, 0.0) * uFade, 1.0);
+}
+</script>
 
 <script>
 (function () {
   var root = document.documentElement;
-  var btn = document.getElementById("themeBtn");
-  var C = {};
-  function readColors() {
-    var s = getComputedStyle(root);
-    ["--bg", "--ink", "--muted", "--blip", "--void"].forEach(function (k) { C[k] = s.getPropertyValue(k).trim(); });
-  }
-  function paint() {
-    var dark = root.getAttribute("data-theme") === "dark";
-    btn.textContent = dark ? "[ light ]" : "[ dark ]";
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0c0c0d" : "#f4f1ea");
-  }
-  btn.addEventListener("click", function () {
-    var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", t);
-    try { localStorage.setItem("theme", t); } catch (e) {}
-    paint(); readColors();
-  });
-  readColors(); paint();
   document.getElementById("yr").textContent = new Date().getFullYear();
-
-  /* The message every bit carries: "Existence Equilibrium Entropy " as 8-bit ASCII, repeated. */
   var STREAM = document.getElementById("bitstream").textContent.replace(/\s+/g, "");
-  var ptr = 0;
-  function nextBit() { var b = STREAM[ptr]; ptr = (ptr + 1) % STREAM.length; return b; }
-
   var FONT = "IBM Plex Mono, monospace";
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var cv = document.getElementById("sky"), cx = cv.getContext("2d");
-  var countEl = document.getElementById("count");
 
-  var W, H, dpr, R, ox, oy, TILT = 0.3, ringImg = null;
-  var bits = [], absorbed = 0, N, holeA = 1, diskA = 1, spin = 0;
+  /* ---------- the scene: ray-traced Schwarzschild black hole (WebGL) ---------- */
+  var cv = document.getElementById("sky");
+  var gl = cv.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: false });
+  var CAM_D = 70, K = 0.5, CY = 0.54;          // camera distance (M), fov scale, hole height (from bottom)
+  var scale = Math.min(1, (innerWidth < 760 ? 0.55 : 0.7));
+  var fade = 0, t0 = performance.now(), U = {}, prog;
 
-  /* ---------- the black hole, rendered once per size ----------
-     Like the Event Horizon Telescope picture: a dark shadow inside a blurred, glowing photon
-     ring, brighter on the side where the gas moves toward us (Doppler beaming), plus a faint halo.
-     Intensity maps onto a black-body-ish ramp ending in the site's orange. Alpha = intensity,
-     so the same image sits on the cream and the black theme. */
-  function renderRing() {
-    var S = Math.ceil(R * 3.4), c = document.createElement("canvas");
-    c.width = c.height = S * 2;
-    var g = c.getContext("2d"), img = g.createImageData(S * 2, S * 2), d = img.data;
-    var stops = [[0, 70, 12, 4], [0.3, 150, 45, 14], [0.55, 205, 95, 35], [0.8, 245, 160, 90], [1, 255, 236, 205]];
-    function ramp(t) {
-      for (var k = 1; k < stops.length; k++) if (t <= stops[k][0]) {
-        var a = stops[k - 1], b = stops[k], f = (t - a[0]) / (b[0] - a[0]);
-        return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
-      }
-      return stops[stops.length - 1].slice(1);
+  function shader(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function setup() {
+    prog = gl.createProgram();
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }"));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, document.getElementById("fs").textContent));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ["uRes", "uCenter", "uMin", "uTime", "uFade", "uCam", "uRight", "uUp", "uFwd", "uK", "uGlyph", "uBits", "uBitsLen"]
+      .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+    // glyph atlas: "0" | "1"
+    var a = document.createElement("canvas"); a.width = 256; a.height = 128;
+    var c = a.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, 256, 128);
+    c.fillStyle = "#fff"; c.font = "500 118px " + FONT; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("0", 64, 68); c.fillText("1", 192, 68);
+    gl.activeTexture(gl.TEXTURE0);
+    var tg = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tg);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+
+    // the message, one texel per bit
+    var bits = new Uint8Array(STREAM.length);
+    for (var i = 0; i < STREAM.length; i++) bits[i] = STREAM[i] === "1" ? 255 : 0;
+    gl.activeTexture(gl.TEXTURE1);
+    var tb = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tb);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, STREAM.length, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, bits);
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST); });
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE); });
+    gl.uniform1i(U.uGlyph, 0); gl.uniform1i(U.uBits, 1); gl.uniform1f(U.uBitsLen, STREAM.length);
+  }
+
+  function size() {
+    cv.width = Math.round(innerWidth * scale); cv.height = Math.round(innerHeight * scale);
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  var inclEl = document.getElementById("incl"), frames = 0, tAcc = 0, lastT = performance.now();
+  function render(now) {
+    var t = (now - t0) / 1000;
+    // camera: a slow drift in inclination and azimuth
+    var inc = (84 + 1.6 * Math.sin(t * 0.045)) * Math.PI / 180, az = t * 0.012;
+    var cam = [CAM_D * Math.sin(inc) * Math.sin(az), CAM_D * Math.cos(inc), CAM_D * Math.sin(inc) * Math.cos(az)];
+    var f = cam.map(function (c) { return -c / CAM_D; });
+    var r = [f[2], 0, -f[0]], rl = Math.hypot(r[0], r[2]); r = [r[0] / rl, 0, r[2] / rl];            // right = f × up(y)
+    var u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];          // up = r × f
+    r = [-r[0], 0, -r[2]];  // keep the screen's x to the right
+    u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    if (u[1] < 0) u = u.map(function (c) { return -c; });
+    gl.uniform2f(U.uRes, cv.width, cv.height);
+    gl.uniform2f(U.uCenter, cv.width / 2, cv.height * CY);
+    gl.uniform1f(U.uMin, Math.min(cv.width, cv.height));
+    gl.uniform1f(U.uTime, t);
+    gl.uniform1f(U.uFade, fade);
+    gl.uniform3fv(U.uCam, cam); gl.uniform3fv(U.uRight, r); gl.uniform3fv(U.uUp, u); gl.uniform3fv(U.uFwd, f);
+    gl.uniform1f(U.uK, K);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (frames % 30 === 0) inclEl.textContent = "inclination " + (inc * 180 / Math.PI).toFixed(1) + "°";
+
+    // keep it smooth: lower the render scale if frames are slow
+    var dtf = now - lastT; lastT = now; frames++; tAcc += dtf;
+    if (frames % 40 === 0) {
+      var avg = tAcc / 40; tAcc = 0;
+      if (avg > 26 && scale > 0.32) { scale = Math.max(0.32, scale * 0.82); size(); }
+      else if (avg < 14 && scale < 0.9) { scale = Math.min(0.9, scale * 1.08); size(); }
     }
-    var phi0 = Math.PI * 0.62;                                   // brightest toward the lower left
-    for (var y = 0; y < S * 2; y++) for (var x = 0; x < S * 2; x++) {
-      var dx = (x - S) / R, dy = (y - S) / R, r = Math.hypot(dx, dy), ph = Math.atan2(dy, dx);
-      var beam = Math.pow(0.32 + 0.68 * (0.5 + 0.5 * Math.cos(ph - phi0)), 1.6);
-      var ring = Math.exp(-Math.pow((r - 1.28) / 0.17, 2)) * beam;              // photon ring
-      var thin = 0.55 * Math.exp(-Math.pow((r - 1.07) / 0.035, 2)) * (0.5 + 0.5 * beam); // sharp inner ring
-      var halo = 0.22 * Math.exp(-Math.pow((r - 1.35) / 0.75, 2)) * (0.6 + 0.4 * beam);
-      var I = Math.min(1, ring + thin + halo);
-      if (r < 1) I *= Math.pow(r, 6) * 0.6;                      // the shadow
-      var i = (y * S * 2 + x) * 4, col = ramp(Math.min(1, I * 1.15));
-      d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = Math.min(255, I * 330);
-    }
-    g.putImageData(img, 0, 0);
-    ringImg = c;
+    if (!reduce) requestAnimationFrame(render);
   }
 
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    R = Math.max(30, Math.min(W, H) * 0.1);
-    ox = W * 0.5; oy = H * (W > H ? 0.45 : 0.4);
-    N = Math.round(Math.min(1100, Math.max(320, W * H / 1300)));
-    renderRing();
-  }
-
-  function spawn(fresh) {
-    var rmax = Math.hypot(W / 2, H / 2 / TILT) * 1.05;
-    return {
-      r: fresh ? R * 1.6 + Math.random() * (rmax - R * 1.6) : rmax * (0.8 + Math.random() * 0.3),
-      a: Math.random() * Math.PI * 2,
-      z: (Math.random() - 0.5) * 0.16,
-      ch: nextBit()
-    };
-  }
-
-  function drawBit(b, front) {
-    var x = ox + Math.cos(b.a) * b.r;
-    var y = oy + Math.sin(b.a) * b.r * TILT + b.z * b.r * 0.35;
-    if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
-    var near = R / b.r;
-    var dop = 0.55 + 0.45 * Math.cos(b.a);                        // the side moving toward us is brighter
-    var size = 9 + 7 * (1 - near);
-    var alpha = Math.min(1, (1 - near) * 1.8) * (front ? 0.9 : 0.5) * (0.5 + 0.5 * dop);
-    alpha *= Math.max(0.14, Math.min(1, 1.6 - b.r / (R * 9)));
-    cx.save();
-    cx.translate(x, y);
-    var ang = Math.atan2(Math.cos(b.a) * TILT, -Math.sin(b.a));
-    if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
-    cx.rotate(ang);
-    cx.scale(1 + near * near * 5, 1 - near * 0.6);
-    cx.globalAlpha = Math.max(0, alpha * diskA);
-    cx.fillStyle = near > 0.42 ? C["--blip"] : C["--ink"];
-    cx.font = "500 " + size.toFixed(1) + "px " + FONT;
-    cx.fillText(b.ch, 0, 0);
-    cx.restore();
-  }
-
-  var last = performance.now();
-  function frame(now) {
-    var dt = Math.min(0.05, (now - last) / 1000); last = now;
-    cx.clearRect(0, 0, W, H);
-    cx.textAlign = "center"; cx.textBaseline = "middle";
-    for (var i = 0; i < bits.length; i++) {
-      var b = bits[i], rr = b.r / R;
-      b.a += dt * 2.2 * Math.pow(rr, -1.5);                       // Kepler
-      b.r -= dt * R * (0.1 + 1.6 / (rr * rr));                    // inspiral
-      if (b.r < R * 1.05) { absorbed++; bits[i] = spawn(false); }
-    }
-    for (i = 0; i < bits.length; i++) if (Math.sin(bits[i].a) < 0) drawBit(bits[i], false);
-
-    // ring, slowly turning, then the shadow
-    spin += dt * 0.05;
-    var s = holeA, k = 0.2 + 0.8 * s;
-    cx.save();
-    cx.globalAlpha = s;
-    cx.translate(ox, oy); cx.rotate(Math.sin(spin) * 0.35); cx.scale(k, k);
-    cx.drawImage(ringImg, -ringImg.width / 2, -ringImg.height / 2);
-    cx.restore();
-    var sg = cx.createRadialGradient(ox, oy, R * 0.86 * k, ox, oy, R * 1.04 * k);
-    sg.addColorStop(0, C["--void"]); sg.addColorStop(1, C["--void"] + "00");
-    cx.globalAlpha = s; cx.fillStyle = sg;
-    cx.beginPath(); cx.arc(ox, oy, R * 1.04 * k, 0, Math.PI * 2); cx.fill();
-    cx.globalAlpha = 1;
-
-    for (i = 0; i < bits.length; i++) if (Math.sin(bits[i].a) >= 0) drawBit(bits[i], true);
-    countEl.textContent = absorbed.toLocaleString() + " bits absorbed";
-    if (!reduce) requestAnimationFrame(frame);
+  /* screen radius of the shadow: apparent impact parameter b = sqrt(27) M seen from distance d */
+  function shadowPx() {
+    var ang = Math.asin(Math.sqrt(27) / CAM_D * Math.sqrt(1 - 2 / CAM_D));
+    return Math.tan(ang) / K * Math.min(innerWidth, innerHeight);
   }
 
   /* ---------- intro ----------
-     The screen fills with the bit stream, cell after cell, left to right, top to bottom.
-     First the bits inside EXISTENCE / EQUILIBRIUM / ENTROPY are bold, so the words show.
-     Then every bit takes the same weight: it looks random, but it is still the message,
-     now as ASCII. Then all of it falls into the singularity. */
+     The screen fills with the message, bit after bit. First the bits inside the three words are bright,
+     then they even out: it looks random, but it is the same stream, now as ASCII. Then everything falls in.
+     Seen from far away an infalling bit never crosses: it slows, stretches radially (tides), reddens and
+     fades at the edge of the shadow. */
   var ivc = document.getElementById("intro");
-  function runIntro() {
-    var IW = W, IH = H, d2 = dpr;
+  function runIntro(done) {
+    var IW = innerWidth, IH = innerHeight, d2 = Math.min(devicePixelRatio || 1, 2);
     ivc.width = IW * d2; ivc.height = IH * d2;
     var ic = ivc.getContext("2d");
     var words = ["EXISTENCE", "EQUILIBRIUM", "ENTROPY"];
+    var hx = IW / 2, hy = IH * (1 - CY), Rs = shadowPx();
 
     var m = document.createElement("canvas"); m.width = IW; m.height = IH;
-    var mc = m.getContext("2d");
+    var mc = m.getContext("2d", { willReadFrequently: true });
     mc.font = "700 100px " + FONT;
     var wmax = Math.max.apply(null, words.map(function (w) { return mc.measureText(w).width; }));
-    var fs = Math.min(100 * IW * (IW < 640 ? 0.96 : 0.9) / wmax, IH * 0.8 / (words.length * 1.08));
+    var fs = Math.min(100 * IW * (IW < 640 ? 0.96 : 0.88) / wmax, IH * 0.8 / (words.length * 1.08));
     var chH = Math.max(6, Math.min(13, fs / 15)), chW = chH * 0.66;
     mc.font = "700 " + fs + "px " + FONT;
     mc.textAlign = "center"; mc.textBaseline = "middle"; mc.fillStyle = "#000";
@@ -266,94 +368,101 @@
     var cells = [], dmax = 0, p = 0;
     for (var y = chH / 2; y < IH + chH / 2; y += chH) for (var x = chW / 2; x < IW + chW / 2; x += chW) {
       var yy = Math.min(IH - 1, y | 0), xx = Math.min(IW - 1, x | 0);
-      var dx = x - ox, dy = y - oy, dd = Math.hypot(dx, dy);
+      var dx = x - hx, dy = y - hy, dd = Math.hypot(dx, dy);
       dmax = Math.max(dmax, dd);
       cells.push({ x: x, y: y, on: mask[(yy * IW + xx) * 4 + 3] > 60, ch: STREAM[p++ % STREAM.length], r: dd, a: Math.atan2(dy, dx), gone: false });
     }
-    cells.forEach(function (c) { c.delay = 1.0 * Math.pow(c.r / dmax, 0.8) + Math.random() * 0.12; });
+    cells.forEach(function (c) { c.delay = 1.1 * Math.pow(c.r / dmax, 0.7) + Math.random() * 0.1; c.w = 0.9 + Math.random() * 0.5; });
 
-    // two still frames: the words, and the same bits evened out
     function still(weighted) {
       var c = document.createElement("canvas"); c.width = IW * d2; c.height = IH * d2;
       var g = c.getContext("2d"); g.setTransform(d2, 0, 0, d2, 0, 0);
-      g.fillStyle = C["--bg"]; g.fillRect(0, 0, IW, IH);
+      g.fillStyle = "#000"; g.fillRect(0, 0, IW, IH);
       g.textAlign = "center"; g.textBaseline = "middle";
       [false, true].forEach(function (on) {
-        g.fillStyle = weighted && on ? C["--ink"] : C["--muted"];
-        g.globalAlpha = weighted ? (on ? 1 : 0.22) : 0.62;
-        g.font = (weighted && on ? "700 " : "400 ") + chH.toFixed(1) + "px " + FONT;
+        g.fillStyle = weighted && on ? "#f1efe8" : "#8b8b86";
+        g.globalAlpha = weighted ? (on ? 1 : 0.2) : 0.5;
+        g.font = (weighted && on ? "600 " : "400 ") + chH.toFixed(1) + "px " + FONT;
         cells.forEach(function (cl) { if (cl.on === on) g.fillText(cl.ch, cl.x, cl.y); });
       });
       return c;
     }
     var A = still(true), B = still(false);
-    // sprites for the fall
-    function sprite(ch) {
+    // three tints for the fall: as seen, redshifted, deep red
+    function sprite(ch, color) {
       var c = document.createElement("canvas"), s = Math.ceil(chH * 1.4 * d2);
       c.width = c.height = s;
-      var g = c.getContext("2d"); g.fillStyle = C["--muted"]; g.font = "400 " + (chH * d2) + "px " + FONT;
+      var g = c.getContext("2d"); g.fillStyle = color; g.font = "400 " + (chH * d2) + "px " + FONT;
       g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, s / 2, s / 2);
       return c;
     }
-    var SP = { "0": sprite("0"), "1": sprite("1") }, sw = SP["0"].width / d2;
+    var TINTS = ["#8b8b86", "#f28c59", "#b8361a"];
+    var SP = TINTS.map(function (col) { return { "0": sprite("0", col), "1": sprite("1", col) }; });
+    var sw = SP[0]["0"].width / d2;
 
-    var T_WORDS = 2.0, T_MORPH = 0.9, T_PLAIN = 0.7, T0 = T_WORDS + T_MORPH + T_PLAIN, DUR = 1.4;
-    var t0 = performance.now(), skip = false, inside = 0;
-    holeA = 0; diskA = 0;
+    var T_WORDS = 2.2, T_MORPH = 1.0, T_PLAIN = 0.6, T0 = T_WORDS + T_MORPH + T_PLAIN, DUR = 2.0;
+    var s0 = performance.now(), skip = false;
     ivc.addEventListener("click", function () { skip = true; });
     addEventListener("keydown", function () { skip = true; }, { once: true });
 
     function step(now) {
-      var t = (now - t0) / 1000;
-      if (skip && t < T0) { t0 -= (T0 - t) * 1000; t = T0; } skip = false;
+      var t = (now - s0) / 1000;
+      if (skip && t < T0) { s0 -= (T0 - t) * 1000; t = T0; } skip = false;
       ic.setTransform(1, 0, 0, 1, 0, 0);
       ic.clearRect(0, 0, ivc.width, ivc.height);
       var tc = t - T0;
       if (tc < 0) {
-        var fade = Math.min(1, t / 0.5), mix = Math.max(0, Math.min(1, (t - T_WORDS) / T_MORPH));
-        ic.globalAlpha = 1; ic.fillStyle = C["--bg"]; ic.fillRect(0, 0, ivc.width, ivc.height);
-        ic.globalAlpha = fade * (1 - mix); ic.drawImage(A, 0, 0);
-        ic.globalAlpha = fade * mix; ic.drawImage(B, 0, 0);
+        var fadeIn = Math.min(1, t / 0.6), mix = Math.max(0, Math.min(1, (t - T_WORDS) / T_MORPH));
+        ic.globalAlpha = 1; ic.fillStyle = "#000"; ic.fillRect(0, 0, ivc.width, ivc.height);
+        ic.globalAlpha = fadeIn * (1 - mix); ic.drawImage(A, 0, 0);
+        ic.globalAlpha = fadeIn * mix; ic.drawImage(B, 0, 0);
         requestAnimationFrame(step); return;
       }
-      var bgA = Math.max(0, 1 - tc / 1.7), live = 0;
-      if (bgA > 0) { ic.globalAlpha = bgA; ic.fillStyle = C["--bg"]; ic.fillRect(0, 0, ivc.width, ivc.height); }
+      var bgA = Math.max(0, 1 - tc / 2.2), live = 0;
+      if (bgA > 0) { ic.globalAlpha = bgA; ic.fillStyle = "#000"; ic.fillRect(0, 0, ivc.width, ivc.height); }
       for (var i = 0; i < cells.length; i++) {
         var c = cells[i];
         if (c.gone) continue;
-        var u = Math.min(1, Math.max(0, (tc - c.delay) / DUR)), e = u * u * u;
-        var r = c.r * (1 - e);
-        if (u > 0 && r < R * 0.95) { c.gone = true; inside++; continue; }
+        var u = Math.min(1, Math.max(0, (tc - c.delay) / DUR));
+        if (u === 0) { live++; ic.globalAlpha = 0.5; ic.setTransform(1, 0, 0, 1, 0, 0); ic.drawImage(SP[0][c.ch], (c.x - sw / 2) * d2, (c.y - sw / 2) * d2); continue; }
+        if (u >= 1 || c.r <= Rs) { c.gone = true; continue; }
         live++;
-        var spr = SP[c.ch];
-        if (u === 0) { ic.globalAlpha = 0.62; ic.setTransform(1, 0, 0, 1, 0, 0); ic.drawImage(spr, (c.x - sw / 2) * d2, (c.y - sw / 2) * d2); continue; }
-        var a = c.a + 2.6 * Math.pow(e, 1.4), near = Math.min(1, R / Math.max(r, 1e-3));
-        var px = ox + Math.cos(a) * r, py = oy + Math.sin(a) * r;
-        var rot = a + Math.PI / 2, cs = Math.cos(rot), sn = Math.sin(rot), sc = 1 - 0.4 * e;
-        var sx = sc * (1 + near * near * 3), sy = sc * (1 - near * 0.5);
-        ic.globalAlpha = Math.min(1, 0.62 + near * 0.4);
+        // q: how far from the shadow edge, 1 at the start, 0 at the edge (approached, never crossed)
+        var e = 1 - Math.pow(1 - u, 2.6) * (1 - u * u);              // accelerates, then freezes at the edge
+        var q = Math.max(0, (1 - Math.pow(u, 1.8)));
+        q = q * q;
+        var r = Rs + (c.r - Rs) * q;
+        var a = c.a + c.w * Math.pow(1 - q, 1.6);                     // carried round by its angular momentum
+        var px = hx + Math.cos(a) * r, py = hy + Math.sin(a) * r;
+        var tide = Math.pow(1 - q, 3);
+        var sx = (1 + 2.2 * tide) * (1 - 0.3 * e), sy = (1 - 0.55 * tide) * (1 - 0.3 * e);   // stretched radially
+        var cs = Math.cos(a), sn = Math.sin(a);
+        var tint = q > 0.35 ? 0 : (q > 0.08 ? 1 : 2);
+        ic.globalAlpha = Math.min(1, 0.5 + 0.5 * (1 - q)) * Math.min(1, q * 12);                // fades as it redshifts
         ic.setTransform(d2 * cs * sx, d2 * sn * sx, -d2 * sn * sy, d2 * cs * sy, d2 * px, d2 * py);
-        ic.drawImage(spr, -sw / 2, -sw / 2, sw, sw);
+        ic.drawImage(SP[tint][c.ch], -sw / 2, -sw / 2, sw, sw);
       }
-      absorbed = inside;
-      holeA = Math.min(1, tc / 1.3);
-      diskA = Math.max(0, Math.min(1, (tc - 1.5) / 1.6));
-      if (tc > 1.3) root.classList.remove("intro");
+      fade = Math.min(1, Math.max(0, (tc - 0.6) / 2.4));
+      if (tc > 2.2) root.classList.remove("intro");
       if (live > 0 || bgA > 0) requestAnimationFrame(step);
-      else { ivc.remove(); holeA = 1; diskA = 1; }
+      else { ivc.remove(); fade = 1; root.classList.remove("intro"); }
     }
     requestAnimationFrame(step);
   }
 
-  function init() { resize(); bits = []; for (var i = 0; i < N; i++) bits.push(spawn(true)); }
-  init();
-  addEventListener("resize", function () { resize(); while (bits.length < N) bits.push(spawn(true)); bits.length = N; if (reduce) frame(performance.now()); });
+  var ok = !!gl;
+  if (ok) { try { setup(); } catch (err) { console.warn(err); ok = false; } }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-    if (reduce) { ivc.remove(); root.classList.remove("intro"); frame(performance.now()); return; }
-    requestAnimationFrame(frame);
+    if (ok) { size(); addEventListener("resize", function () { size(); if (reduce) render(performance.now()); }); }
+    if (reduce || !ok) {
+      ivc.remove(); root.classList.remove("intro"); fade = 1;
+      if (ok) render(performance.now());
+      return;
+    }
+    requestAnimationFrame(render);
     runIntro();
   });
-  console.log("%c" + STREAM.match(/.{8}/g).join(" "), "font-family:monospace");
+  console.log("%c" + STREAM.match(/.{8}/g).join(" "), "font-family:monospace;color:#f28c59");
 })();
 </script>
 </body>
