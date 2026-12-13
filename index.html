@@ -399,7 +399,6 @@ void main() {
       dmax = Math.max(dmax, dd);
       cells.push({ x: x, y: y, cov: cov(x, y), ch: STREAM[p++ % STREAM.length], r: dd, a: Math.atan2(dy, dx), gone: false });
     }
-    cells.forEach(function (c) { c.delay = 1.1 * Math.pow(c.r / dmax, 0.7) + Math.random() * 0.1; c.w = 0.9 + Math.random() * 0.5; });
 
     // layers drawn once: the field, the lit words, an orange field for the cursor, the evened-out field
     function layer(fn) {
@@ -460,7 +459,47 @@ void main() {
     for (var k = 0; k < NT; k++) { var col = ramp(k / (NT - 1)); SP.push({ "0": sprite("0", col), "1": sprite("1", col) }); }
     var sw = SP[0]["0"].width / d2;
 
-    var T_WORDS = T_TYPED + 0.9, T_MORPH = 1.0, T_PLAIN = 0.5, T0 = T_WORDS + T_MORPH + T_PLAIN, DUR = 2.0;
+    /* ---------- the fall, as general relativity has it ----------
+       Each bit is a test particle in the Schwarzschild metric (G = c = M = 1), released from rest
+       with a little angular momentum L, all in the same sense, as if the cloud were slowly turning.
+         d²r/dτ² = -1/r² + L²/r³ - 3L²/r⁴      dφ/dτ = L/r²      dt/dτ = E/(1 - 2/r)
+       Integrated against the distant observer's clock t, a bit speeds up and winds tighter as it falls,
+       then slows, stops turning and freezes at the horizon while its light redshifts away
+       (g = (1 - 2/r)/E, intensity ∝ g⁴). Nearer bits fall first because their free-fall time ∝ r^3/2. */
+    var phys = false, TS = 1, pxM = 1, lastStep = 0;
+    function acc(r, L) { return -1 / (r * r) + L * L / (r * r * r) - 3 * L * L / (r * r * r * r); }
+    function V(r, L) { return (1 - 2 / r) * (1 + L * L / (r * r)); }
+    function initPhysics() {
+      phys = true; lastStep = performance.now();
+      pxM = Rs / Math.sqrt(27);                                    // px per M: the shadow is b = √27 M
+      var rmax = 2;
+      cells.forEach(function (c) {
+        var b0 = c.r / pxM;
+        if (b0 <= Math.sqrt(27) + 0.05) { c.inside = true; c.g = 1; return; }
+        var r0 = Math.max(2.2, Math.sqrt(b0 * b0 - 23));
+        var L = r0 > 4 ? (0.12 + 0.3 * Math.random()) * r0 / Math.sqrt(r0 - 3) : 0;
+        // keep it a plunge: no centrifugal barrier above the release energy
+        for (var it = 0; it < 20 && L > 0; it++) {
+          var d = L * L - 12;
+          if (d <= 0) break;
+          var rb = (L * L + L * Math.sqrt(d)) / 2;                  // top of the effective potential
+          if (V(r0, L) > V(rb, L) * 1.002 || r0 < rb) break;
+          L *= 0.85;
+        }
+        c.rr = r0; c.vr = 0; c.ph = c.a; c.L = L; c.E = Math.sqrt(V(r0, L)); c.g0 = (1 - 2 / r0) / c.E; c.g = 1;
+        rmax = Math.max(rmax, r0);
+      });
+      // time scale: the farthest bit's fall, in the distant observer's time, takes ~2.6 s on screen
+      var r = rmax, vr = 0, E = Math.sqrt(V(rmax, 0)), g0 = (1 - 2 / rmax) / E, T = 0;
+      for (var k = 0; k < 400000; k++) {
+        var f = 1 - 2 / r, dtau = Math.max(1e-4, 0.002 * r * Math.sqrt(r)) * Math.min(1, f * 4);
+        vr += acc(r, 0) * dtau; r += vr * dtau; T += dtau * E / Math.max(f, 1e-6);
+        if (r <= 2.0005 || f / E / g0 < 0.25) break;
+      }
+      TS = T / 2.6;
+    }
+
+    var T_WORDS = T_TYPED + 0.9, T_MORPH = 1.0, T_PLAIN = 0.5, T0 = T_WORDS + T_MORPH + T_PLAIN;
     var s0 = performance.now(), skip = false;
     ivc.addEventListener("click", function () { skip = true; });
     addEventListener("keydown", function () { skip = true; }, { once: true });
@@ -493,27 +532,39 @@ void main() {
       }
       var bgA = Math.max(0, 1 - tc / 2.2), live = 0;
       if (bgA > 0) { ic.globalAlpha = bgA; ic.fillStyle = "#000"; ic.fillRect(0, 0, ivc.width, ivc.height); }
+      if (!phys) initPhysics();
+      var dtM = Math.min(0.05, (now - lastStep) / 1000) * TS;     // coordinate time (units of M) this frame
+      lastStep = now;
       for (var i = 0; i < cells.length; i++) {
         var c = cells[i];
         if (c.gone) continue;
-        var u = Math.min(1, Math.max(0, (tc - c.delay) / DUR));
-        if (u === 0) { live++; ic.globalAlpha = 0.5; ic.setTransform(1, 0, 0, 1, 0, 0); ic.drawImage(SP[0][c.ch], (c.x - sw / 2) * d2, (c.y - sw / 2) * d2); continue; }
-        if (u >= 1 || c.r <= Rs) { c.gone = true; continue; }
+        if (c.inside) {                                            // started inside the shadow's image: just redshifts away
+          c.g -= dtM * 0.06; if (c.g <= 0.02) { c.gone = true; continue; }
+        } else {
+          // leapfrog in proper time τ; dτ = dt (1 - 2/r) / E, so the clock runs in the distant observer's time
+          for (var sub = 0; sub < 6 && !c.gone; sub++) {
+            var f = 1 - 2 / c.rr, dtau = (dtM / 6) * f / c.E;
+            c.vr += 0.5 * acc(c.rr, c.L) * dtau;
+            c.rr += c.vr * dtau;
+            if (c.rr <= 2.0005) { c.gone = true; break; }
+            c.ph += c.L / (c.rr * c.rr) * dtau;
+            c.vr += 0.5 * acc(c.rr, c.L) * dtau;
+          }
+          if (c.gone) continue;
+          c.g = (1 - 2 / c.rr) / c.E / c.g0;                       // redshift factor seen from far, 1 at release
+        }
+        var I = Math.pow(Math.max(0, c.g), 4);                     // bolometric intensity ∝ g⁴
+        if (I < 0.004) { c.gone = true; continue; }
         live++;
-        // q: how far from the shadow edge, 1 at the start, 0 at the edge (approached, never crossed)
-        var e = 1 - Math.pow(1 - u, 2.6) * (1 - u * u);              // accelerates, then freezes at the edge
-        var q = Math.max(0, (1 - Math.pow(u, 1.8)));
-        q = q * q;
-        var r = Rs + (c.r - Rs) * q;
-        var a = c.a + c.w * Math.pow(1 - q, 1.6);                     // carried round by its angular momentum
-        var px = hx + Math.cos(a) * r, py = hy + Math.sin(a) * r;
-        var tide = Math.pow(1 - q, 3);
-        var sx = (1 + 2.2 * tide) * (1 - 0.3 * e), sy = (1 - 0.55 * tide) * (1 - 0.3 * e);   // stretched radially
-        var cs = Math.cos(a), sn = Math.sin(a);
-        // redshift grows smoothly as the bit nears the shadow: z = 1 - q^0.5, and it dims with it
-        var z = 1 - Math.sqrt(q);
-        var tint = Math.min(NT - 1, Math.round(z * (NT - 1)));
-        ic.globalAlpha = (0.5 + 0.4 * Math.sin(Math.min(1, z * 1.6) * Math.PI / 2)) * Math.pow(Math.min(1, q * 9), 1.5);
+        // apparent radius: lensing piles the image of anything near the horizon onto the shadow edge (b → √27 M)
+        var b = Math.sqrt(c.rr * c.rr + 23) * pxM;
+        var px = hx + Math.cos(c.ph) * b, py = hy + Math.sin(c.ph) * b;
+        var tide = Math.min(2.6, 1.4 * Math.pow(3 / c.rr, 3));       // tidal stretch ∝ 1/r³, along the radius
+        var sx = 1 + tide, sy = 1 / Math.sqrt(1 + tide);
+        var cs = Math.cos(c.ph), sn = Math.sin(c.ph);
+        var tint = Math.min(NT - 1, Math.round(Math.min(1, 1 - c.g) * 1.15 * (NT - 1)));
+        tint = Math.min(NT - 1, tint);
+        ic.globalAlpha = Math.min(1, 0.5 * (0.6 + 0.4 * I) + 0.25 * (1 - c.g)) * Math.min(1, I * 6);
         ic.setTransform(d2 * cs * sx, d2 * sn * sx, -d2 * sn * sy, d2 * cs * sy, d2 * px, d2 * py);
         ic.drawImage(SP[tint][c.ch], -sw / 2, -sw / 2, sw, sw);
       }
